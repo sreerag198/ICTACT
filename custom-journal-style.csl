@@ -1,0 +1,287 @@
+<?xml version="1.0" encoding="utf-8"?>
+<style xmlns="http://purl.org/net/xbiblio/csl" class="in-text" version="1.0" demote-non-dropping-particle="sort-only" default-locale="en-US">
+  <info>
+    <title>Custom Journal Style (Numeric, Square Brackets)</title>
+    <id>custom-journal-numeric-square-brackets</id>
+    <link href="http://www.zotero.org/styles/custom-journal-numeric" rel="self"/>
+    <author>
+      <name>Custom</name>
+    </author>
+    <category citation-format="numeric"/>
+    <category field="engineering"/>
+    <summary>
+      Custom numeric citation style with square brackets. References are numbered sequentially
+      as they appear in the text. Covers journal articles, books, conference papers, theses,
+      technical reports, online sources, patents, and magazine articles.
+    </summary>
+    <updated>2026-05-15T00:00:00+00:00</updated>
+    <rights license="http://creativecommons.org/licenses/by-sa/3.0/">This work is licensed under a Creative Commons Attribution-ShareAlike 3.0 License</rights>
+  </info>
+
+  <!-- ============================================================ -->
+  <!-- MACROS                                                        -->
+  <!-- ============================================================ -->
+
+  <!-- Authors: Initials first, then last name, comma-separated -->
+  <macro name="author">
+    <names variable="author">
+      <name initialize-with=". " name-as-sort-order="never" sort-separator=" " delimiter=", " delimiter-precedes-last="always" et-al-min="7" et-al-use-first="6"/>
+      <label form="short" prefix=", " suffix="."/>
+      <substitute>
+        <names variable="editor"/>
+        <names variable="translator"/>
+        <text macro="title"/>
+      </substitute>
+    </names>
+  </macro>
+
+  <!-- Editors (for books) -->
+  <macro name="editor">
+    <names variable="editor">
+      <name initialize-with=". " name-as-sort-order="never" sort-separator=" " delimiter=", " delimiter-precedes-last="always"/>
+      <label form="short" prefix=", " suffix="."/>
+    </names>
+  </macro>
+
+  <!-- Title in double quotes for articles/papers; plain for books -->
+  <macro name="title">
+    <choose>
+      <if type="bill book graphic legal_case legislation motion_picture report song thesis" match="any">
+        <text variable="title" font-style="italic"/>
+      </if>
+      <else>
+        <text variable="title" quotes="true"/>
+      </else>
+    </choose>
+  </macro>
+
+  <!-- Publisher and place -->
+  <macro name="publisher">
+    <group delimiter=": ">
+      <text variable="publisher-place"/>
+      <text variable="publisher"/>
+    </group>
+  </macro>
+
+  <!-- Year -->
+  <macro name="year">
+    <date variable="issued">
+      <date-part name="year"/>
+    </date>
+  </macro>
+
+  <!-- Volume and number -->
+  <macro name="volume-number">
+    <group delimiter=", ">
+      <group>
+        <text term="volume" form="short" text-case="capitalize-first" suffix=" "/>
+        <number variable="volume"/>
+      </group>
+      <group>
+        <text term="issue" form="short" text-case="capitalize-first" suffix=" "/>
+        <number variable="issue"/>
+      </group>
+    </group>
+  </macro>
+
+  <!-- Pages -->
+  <macro name="pages">
+    <group>
+      <label variable="page" form="short" suffix=" "/>
+      <text variable="page"/>
+    </group>
+  </macro>
+
+  <!-- Access date for online sources -->
+  <macro name="access">
+    <choose>
+      <if variable="URL">
+        <group delimiter=". ">
+          <group>
+            <text value="Available at: "/>
+            <text variable="URL"/>
+          </group>
+          <group>
+            <text value="Accessed on "/>
+            <date variable="accessed">
+              <date-part name="day" suffix=" "/>
+              <date-part name="month" form="long" suffix=" "/>
+              <date-part name="year"/>
+            </date>
+          </group>
+        </group>
+      </if>
+    </choose>
+  </macro>
+
+  <!-- ============================================================ -->
+  <!-- CITATION (in-text)                                           -->
+  <!-- ============================================================ -->
+  <citation collapse="citation-number">
+    <sort>
+      <key variable="citation-number"/>
+    </sort>
+    <layout prefix="[" suffix="]" delimiter="], [">
+      <text variable="citation-number"/>
+    </layout>
+  </citation>
+
+  <!-- ============================================================ -->
+  <!-- BIBLIOGRAPHY                                                  -->
+  <!-- ============================================================ -->
+  <bibliography entry-spacing="1" second-field-align="flush">
+    <layout>
+      <!-- Reference number in square brackets -->
+      <text variable="citation-number" prefix="[" suffix="] "/>
+
+      <!-- ========================================================= -->
+      <!-- JOURNAL ARTICLE [1]                                        -->
+      <!-- Format: Author(s), "Title", Journal, Vol. X, No. Y,       -->
+      <!--         pp. ZZ–ZZ, Year.                                   -->
+      <!-- ========================================================= -->
+      <choose>
+        <if type="article-journal">
+          <group delimiter=", " suffix=".">
+            <text macro="author"/>
+            <text macro="title"/>
+            <text variable="container-title" font-style="italic"/>
+            <text macro="volume-number"/>
+            <group>
+              <text value="pp. "/>
+              <text variable="page"/>
+            </group>
+            <text macro="year"/>
+          </group>
+        </if>
+
+        <!-- ========================================================= -->
+        <!-- BOOK [2]                                                   -->
+        <!-- Format: Author, Title (italic), Publisher-Place:          -->
+        <!--         Publisher, Year.                                   -->
+        <!-- ========================================================= -->
+        <else-if type="book">
+          <group delimiter=", " suffix=".">
+            <text macro="author"/>
+            <text macro="title"/>
+            <text macro="publisher"/>
+            <text macro="year"/>
+          </group>
+        </else-if>
+
+        <!-- ========================================================= -->
+        <!-- CONFERENCE PAPER [3]                                       -->
+        <!-- Format: Author(s), "Title", in Proceedings of Conference, -->
+        <!--         pp. ZZ, Year.                                      -->
+        <!-- ========================================================= -->
+        <else-if type="paper-conference">
+          <group delimiter=", " suffix=".">
+            <text macro="author"/>
+            <text macro="title"/>
+            <group>
+              <text value="in "/>
+              <text variable="container-title" font-style="italic"/>
+            </group>
+            <group>
+              <text value="pp. "/>
+              <text variable="page"/>
+            </group>
+            <text macro="year"/>
+          </group>
+        </else-if>
+
+        <!-- ========================================================= -->
+        <!-- THESIS [4]                                                 -->
+        <!-- Format: Author, "Title", Ph.D. diss./M.S. thesis,         -->
+        <!--         Dept., University, Year.                           -->
+        <!-- ========================================================= -->
+        <else-if type="thesis">
+          <group delimiter=", " suffix=".">
+            <text macro="author"/>
+            <text macro="title"/>
+            <text variable="genre"/>
+            <text variable="publisher"/>
+            <text macro="year"/>
+          </group>
+        </else-if>
+
+        <!-- ========================================================= -->
+        <!-- TECHNICAL REPORT [5]                                       -->
+        <!-- Format: Author, "Title", Technical Report, Number,        -->
+        <!--         Dept., Institution, Year.                          -->
+        <!-- ========================================================= -->
+        <else-if type="report">
+          <group delimiter=", " suffix=".">
+            <text macro="author"/>
+            <text macro="title"/>
+            <text value="Technical Report"/>
+            <text variable="number"/>
+            <text variable="publisher"/>
+            <text macro="year"/>
+          </group>
+        </else-if>
+
+        <!-- ========================================================= -->
+        <!-- ONLINE SOURCE [6]                                          -->
+        <!-- Format: Author/Org, "Title". Available at: URL.           -->
+        <!--         Accessed on DD Month YYYY.                         -->
+        <!-- ========================================================= -->
+        <else-if type="webpage post post-weblog" match="any">
+          <group delimiter=". " suffix=".">
+            <text macro="author"/>
+            <text macro="title"/>
+            <text macro="access"/>
+          </group>
+        </else-if>
+
+        <!-- ========================================================= -->
+        <!-- PATENT [7]                                                 -->
+        <!-- Format: Author, "Title", U.S. Patent No. XXXXXXX, Year.  -->
+        <!-- ========================================================= -->
+        <else-if type="patent">
+          <group delimiter=", " suffix=".">
+            <text macro="author"/>
+            <text macro="title"/>
+            <group>
+              <text value="U.S. Patent No. "/>
+              <text variable="number"/>
+            </group>
+            <text macro="year"/>
+          </group>
+        </else-if>
+
+        <!-- ========================================================= -->
+        <!-- MAGAZINE ARTICLE [8]                                       -->
+        <!-- Format: Author(s), "Title", Journal/Magazine,             -->
+        <!--         Vol. X, No. Y, pp. ZZ–ZZ, Year.                   -->
+        <!-- ========================================================= -->
+        <else-if type="article-magazine article-newspaper" match="any">
+          <group delimiter=", " suffix=".">
+            <text macro="author"/>
+            <text macro="title"/>
+            <text variable="container-title" font-style="italic"/>
+            <text macro="volume-number"/>
+            <group>
+              <text value="pp. "/>
+              <text variable="page"/>
+            </group>
+            <text macro="year"/>
+          </group>
+        </else-if>
+
+        <!-- ========================================================= -->
+        <!-- FALLBACK for any other type                                -->
+        <!-- ========================================================= -->
+        <else>
+          <group delimiter=", " suffix=".">
+            <text macro="author"/>
+            <text macro="title"/>
+            <text variable="container-title" font-style="italic"/>
+            <text macro="volume-number"/>
+            <text macro="pages"/>
+            <text macro="year"/>
+          </group>
+        </else>
+      </choose>
+    </layout>
+  </bibliography>
+</style>
